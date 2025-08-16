@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ForgeFit — Elite Coaching</title>
+  <meta name="description" content="A kinetic, neon-dark fitness site with plans, classes, schedule, and reactive parallax.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode:'class', theme:{ extend:{
+      fontFamily:{ inter:['Inter','ui-sans-serif','system-ui','sans-serif'], grotesk:['Space Grotesk','Inter','ui-sans-serif'] },
+      boxShadow:{ neon:'0 0 0 2px rgba(255,87,193,.35), 0 20px 60px rgba(0,0,0,.55)' },
+      colors:{ bg:'#0b0b0c' }
+    } } }
+  </script>
+  <style>
+    :root{ --primary:#ff57c1; --accent:#00e1ff; --intensity:1.25; --lerp:.22 }
+    html{ font-family:'Inter',system-ui,sans-serif; background:#0b0b0c; color:#f8fafc }
+    .display{ font-family:'Space Grotesk',system-ui,sans-serif; letter-spacing:-.015em }
+    .btn{ display:inline-flex; align-items:center; gap:.5rem; padding:.78rem 1.05rem; border-radius:12px; font-weight:700 }
+    .btn-primary{ background:linear-gradient(135deg,var(--primary),var(--accent)); color:#0b0b0c }
+    .btn-ghost{ background:rgba(255,255,255,.08); color:white; border:1px solid rgba(255,255,255,.12) }
+    .shell{ border-radius:18px; background:rgba(255,255,255,.06); backdrop-filter: blur(10px); border:1px solid rgba(255,255,255,.12) }
+    .outline{ border-radius:18px; background:transparent; border:1px solid rgba(255,87,193,.45) }
+    header[data-hidden="true"]{ transform:translateY(-100%); opacity:0; pointer-events:none }
+    header{ transition:transform .22s ease, opacity .22s ease }
+    #top-hover-zone{ position:fixed; top:0; left:0; right:0; height:22px; z-index:70 }
+    /* Parallax */
+    #global-bg{ position:fixed; inset:0; z-index:-1; overflow:hidden }
+    .scene{ position:absolute; inset:-10%; perspective:1200px; transform-style:preserve-3d }
+    .layer{ position:absolute; inset:0; will-change:transform; pointer-events:none }
+    .ring{ filter: blur(14px); opacity:.7 }
+    .gridlines{ background-image:linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px); background-size:80px 80px, 80px 80px; background-position:-1px -1px; opacity:.25 }
+    @media (prefers-reduced-motion: reduce){ .layer,.scene{ transform:none !important } }
+  </style>
+</head>
+<body class="scroll-smooth">
+  <!-- PARALLAX BACKGROUND: rotating neon ring + moving grid + embers -->
+  <div id="global-bg" aria-hidden="true">
+    <div class="scene" id="scene">
+      <canvas class="layer ring" id="ring" data-depth="0.06"></canvas>
+      <div class="layer gridlines" data-depth="0.1"></div>
+      <canvas class="layer" id="embers" data-depth="0.14"></canvas>
+    </div>
+  </div>
+  <div id="top-hover-zone"></div>
+
+  <!-- HEADER -->
+  <header class="fixed top-0 inset-x-0 z-50" data-hidden="true">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mt-4 rounded-[14px] bg-black/50 backdrop-blur border border-white/10">
+        <div class="flex items-center justify-between px-4 py-3">
+          <a href="#" class="flex items-center gap-2 font-bold tracking-tight"><span class="text-xl">⚡</span><span>ForgeFit</span></a>
+          <nav class="hidden md:flex items-center gap-8 text-sm font-semibold">
+            <a href="#plans" class="hover:text-[var(--accent)]">Plans</a>
+            <a href="#classes" class="hover:text-[var(--accent)]">Classes</a>
+            <a href="#schedule" class="hover:text-[var(--accent)]">Schedule</a>
+            <a href="#faq" class="hover:text-[var(--accent)]">FAQ</a>
+            <a href="#contact" class="hover:text-[var(--accent)]">Contact</a>
+            <button id="open-settings" class="ml-2 rounded-lg px-3 py-2 btn-ghost">⚙︎ Settings</button>
+          </nav>
+          <a href="#plans" class="md:hidden btn btn-primary">Join</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO (kinetic noir) -->
+  <section id="hero" class="relative min-h-[88vh] flex items-center">
+    <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/15 bg-white/5 text-white/90 text-xs uppercase tracking-widest">Elite Coaching</div>
+      <h1 class="display mt-6 text-5xl sm:text-7xl md:text-8xl font-extrabold leading-[0.92]">
+        Build. <span style="background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent">Move.</span> Recover.
+      </h1>
+      <p class="mt-5 text-lg sm:text-xl text-white/85 max-w-3xl">High-performance programming with kinetic visuals and a focus on results.</p>
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a href="#plans" class="btn btn-primary">View Plans</a>
+        <a href="#classes" class="btn btn-ghost">Explore Classes</a>
+      </div>
+      <div class="mt-12 grid md:grid-cols-3 gap-5">
+        <div class="outline p-5"><div class="text-sm text-white/70">Strength</div><div class="mt-1 font-bold text-xl">Progressive overload</div></div>
+        <div class="outline p-5"><div class="text-sm text-white/70">Conditioning</div><div class="mt-1 font-bold text-xl">Energy systems</div></div>
+        <div class="outline p-5"><div class="text-sm text-white/70">Recovery</div><div class="mt-1 font-bold text-xl">Mobility & sleep</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANS (neon outlines) -->
+  <section id="plans" class="py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="outline p-6">
+          <h3 class="font-semibold text-xl">Starter</h3><p class="text-white/80">Build momentum</p>
+          <div class="text-4xl font-extrabold mt-3">£39<span class="text-base opacity-70">/mo</span></div>
+          <ul class="mt-4 space-y-2 text-sm text-white/85"><li>✅ 2 sessions/week</li><li>✅ Chat support</li><li>✅ Basic meal guide</li></ul>
+          <a href="#contact" class="mt-6 inline-flex btn btn-primary">Get Started</a>
+        </div>
+        <div class="outline p-6 shadow-neon">
+          <span class="inline-block px-3 py-1 rounded-full bg-[var(--primary)]/20 border border-[var(--primary)]/50 text-sm mb-2">Most Popular</span>
+          <h3 class="font-semibold text-xl">Pro</h3><p class="text-white/80">Strength & Conditioning</p>
+          <div class="text-4xl font-extrabold mt-3">£69<span class="text-base opacity-70">/mo</span></div>
+          <ul class="mt-4 space-y-2 text-sm text-white/85"><li>✅ 4 sessions/week</li><li>✅ Custom plan</li><li>✅ Macro tracking</li></ul>
+          <a href="#contact" class="mt-6 inline-flex btn btn-primary">Go Pro</a>
+        </div>
+        <div class="outline p-6">
+          <h3 class="font-semibold text-xl">Elite</h3><p class="text-white/80">Performance</p>
+          <div class="text-4xl font-extrabold mt-3">£119<span class="text-base opacity-70">/mo</span></div>
+          <ul class="mt-4 space-y-2 text-sm text-white/85"><li>✅ 6 sessions/week</li><li>✅ Recovery protocol</li><li>✅ 1:1 check-ins</li></ul>
+          <a href="#contact" class="mt-6 inline-flex btn btn-primary">Join Elite</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLASSES (editorial tiles) -->
+  <section id="classes" class="py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-3 gap-6">
+        <article class="shell p-5"><img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=1200&auto=format&fit=crop" class="rounded-lg mb-4" alt=""><h4 class="font-semibold">HIIT Blast</h4><p class="text-white/80 text-sm mt-1">High intensity intervals for fat burn.</p></article>
+        <article class="shell p-5"><img src="https://images.unsplash.com/photo-1552196563-55cd4e45efb3?q=80&w=1200&auto=format&fit=crop" class="rounded-lg mb-4" alt=""><h4 class="font-semibold">Strength 101</h4><p class="text-white/80 text-sm mt-1">Compound lifts and form coaching.</p></article>
+        <article class="shell p-5"><img src="https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?q=80&w=1200&auto=format&fit=crop" class="rounded-lg mb-4" alt=""><h4 class="font-semibold">Mobility Flow</h4><p class="text-white/80 text-sm mt-1">Flexibility and joint care.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCHEDULE (glassy table) -->
+  <section id="schedule" class="py-16">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 shell p-6">
+      <h3 class="display text-2xl font-bold mb-6">Weekly Schedule</h3>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead class="text-left text-white/80"><tr>
+            <th class="px-4 py-2">Day</th><th class="px-4 py-2">6:00</th><th class="px-4 py-2">7:00</th><th class="px-4 py-2">12:00</th><th class="px-4 py-2">17:00</th><th class="px-4 py-2">18:30</th>
+          </tr></thead>
+          <tbody class="text-white/90">
+            <tr><td class="px-4 py-2">Mon</td><td class="px-4 py-2">HIIT</td><td class="px-4 py-2">Mobility</td><td class="px-4 py-2">—</td><td class="px-4 py-2">Strength</td><td class="px-4 py-2">HIIT</td></tr>
+            <tr><td class="px-4 py-2">Tue</td><td class="px-4 py-2">Strength</td><td class="px-4 py-2">—</td><td class="px-4 py-2">HIIT</td><td class="px-4 py-2">Mobility</td><td class="px-4 py-2">Strength</td></tr>
+            <tr><td class="px-4 py-2">Wed</td><td class="px-4 py-2">Mobility</td><td class="px-4 py-2">Strength</td><td class="px-4 py-2">—</td><td class="px-4 py-2">HIIT</td><td class="px-4 py-2">Mobility</td></tr>
+            <tr><td class="px-4 py-2">Thu</td><td class="px-4 py-2">HIIT</td><td class="px-4 py-2">—</td><td class="px-4 py-2">Mobility</td><td class="px-4 py-2">Strength</td><td class="px-4 py-2">HIIT</td></tr>
+            <tr><td class="px-4 py-2">Fri</td><td class="px-4 py-2">Strength</td><td class="px-4 py-2">Mobility</td><td class="px-4 py-2">HIIT</td><td class="px-4 py-2">—</td><td class="px-4 py-2">Strength</td></tr>
+            <tr><td class="px-4 py-2">Sat</td><td class="px-4 py-2">Mobility</td><td class="px-4 py-2">HIIT</td><td class="px-4 py-2">Strength</td><td class="px-4 py-2">—</td><td class="px-4 py-2">Community Run</td></tr>
+            <tr><td class="px-4 py-2">Sun</td><td class="px-4 py-2">—</td><td class="px-4 py-2">Community Run</td><td class="px-4 py-2">—</td><td class="px-4 py-2">Mobility</td><td class="px-4 py-2">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="py-16">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 shell p-8">
+      <h3 class="display text-2xl font-bold mb-6">FAQ</h3>
+      <div class="space-y-4">
+        <details class="rounded-xl p-4 bg-white/10"><summary class="cursor-pointer font-semibold">Do I need gym experience?</summary><p class="text-white/80 mt-2">No — all levels welcome. Modifications provided.</p></details>
+        <details class="rounded-xl p-4 bg-white/10"><summary class="cursor-pointer font-semibold">Can I pause my plan?</summary><p class="text-white/80 mt-2">Yes, once per quarter without losing progress.</p></details>
+        <details class="rounded-xl p-4 bg-white/10"><summary class="cursor-pointer font-semibold">Do you offer nutrition?</summary><p class="text-white/80 mt-2">Custom macros and weekly check-ins on Pro/Elite.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="py-16">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 shell p-8">
+      <div class="grid md:grid-cols-2 gap-6 items-start">
+        <div>
+          <h3 class="display text-2xl font-bold">Book a free consultation</h3>
+          <p class="text-white/85 mt-2">Tell me your goals — I’ll map out the fastest path.</p>
+          <ul class="mt-4 space-y-2 text-sm text-white/85"><li>✅ 15‑min discovery call</li><li>✅ Clear program options</li><li>✅ Start date & accountability</li></ul>
+        </div>
+        <form action="https://formspree.io/f/your-id" method="POST" class="rounded-xl bg-white/95 text-slate-900 border border-slate-200 p-6">
+          <div class="grid gap-3">
+            <input required name="name" placeholder="Your name" class="rounded-lg px-4 py-3 bg-slate-100 outline-none">
+            <input required type="email" name="email" placeholder="Email" class="rounded-lg px-4 py-3 bg-slate-100 outline-none">
+            <select name="plan" class="rounded-lg px-4 py-3 bg-slate-100 outline-none">
+              <option value="Starter">Starter</option><option value="Pro">Pro</option><option value="Elite">Elite</option>
+            </select>
+            <textarea rows="4" name="message" placeholder="What are your goals?" class="rounded-lg px-4 py-3 bg-slate-100 outline-none"></textarea>
+            <button class="btn btn-primary justify-center">Request Call</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 shell p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-sm opacity-80">© <span id="year"></span> ForgeFit — All rights reserved.</p>
+      <div class="flex items-center gap-3 text-sm opacity-90">
+        <a href="#plans">Plans</a><a href="#classes">Classes</a><a href="#contact">Contact</a>
+        <button class="rounded-lg px-3 py-2 btn-ghost" id="open-settings-2">⚙︎ Settings</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SETTINGS -->
+  <div id="settings-backdrop" class="hidden fixed inset-0 bg-black/50 z-[100]"></div>
+  <aside id="settings" class="hidden fixed right-0 top-0 bottom-0 z-[101] w-[360px] max-w-full bg-white text-slate-900 p-6 overflow-y-auto">
+    <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-semibold">Site Settings</h3><button id="close-settings" class="px-3 py-1 rounded-lg bg-slate-100">✕</button></div>
+    <div class="space-y-6 text-sm">
+      <div><label class="block mb-2 font-medium">Primary</label><input type="color" id="color1" value="#ff57c1" class="w-full h-10 rounded-lg border border-slate-300 p-1" /></div>
+      <div><label class="block mb-2 font-medium">Accent</label><input type="color" id="color2" value="#00e1ff" class="w-full h-10 rounded-lg border border-slate-300 p-1" /></div>
+      <div><label class="block mb-2 font-medium">Parallax Intensity</label><input type="range" min="0" max="1.8" step="0.05" id="intensity" value="1.25" class="w-full"><div class="mt-1 opacity-70"><span id="intensityVal">1.25</span></div></div>
+      <div><label class="block mb-2 font-medium">Snappiness (lerp)</label><input type="range" min="0.06" max="0.6" step="0.01" id="lerp" value="0.22" class="w-full"><div class="mt-1 opacity-70"><span id="lerpVal">0.22</span></div></div>
+      <div><label class="block mb-2 font-medium">Embers</label><input type="range" min="40" max="800" step="10" id="particles" value="300" class="w-full"></div>
+      <div class="pt-2 flex items-center gap-3"><button id="reset" class="rounded-lg px-4 py-2 bg-slate-100">Reset</button><button id="save" class="rounded-lg px-4 py-2 btn-primary">Save</button></div>
+      <p class="text-xs opacity-70 mt-2">Settings save to localStorage.</p>
+    </div>
+  </aside>
+
+  <script>
+    // Header reveal
+    (function headerReveal(){
+      const header=document.querySelector('header'); const zone=document.getElementById('top-hover-zone');
+      let t; let lastY=window.scrollY;
+      function show(){ header.dataset.hidden='false'; clearTimeout(t); t=setTimeout(()=> header.dataset.hidden='true', 900); }
+      function hide(){ header.dataset.hidden='true'; }
+      zone.addEventListener('mousemove',show); zone.addEventListener('mouseenter',show);
+      document.addEventListener('scroll',()=>{ const y=window.scrollY; if(y<10){hide();return;} if(y<lastY) show(); else hide(); lastY=y;});
+      hide();
+    })();
+
+    // SETTINGS + Parallax engines (ring + embers)
+    const LS_KEY='forgefit-settings';
+    function load(){ try{ return JSON.parse(localStorage.getItem(LS_KEY))||{} }catch(e){ return {} } }
+    function save(s){ localStorage.setItem(LS_KEY, JSON.stringify(s)); }
+    (function(){
+      const root=document.getElementById('scene'); const layers=root.querySelectorAll('.layer');
+      const ring=document.getElementById('ring'); const embers=document.getElementById('embers');
+      const ctxR=ring.getContext('2d'), ctxE=embers.getContext('2d',{alpha:true});
+      const state={ w:0,h:0,dpr:Math.min(2,window.devicePixelRatio||1), mx:0,my:0, tx:0,ty:0, intensity:1.25, lerp:.22, particles:300, c1:'#ff57c1', c2:'#00e1ff' };
+
+      // Settings UI
+      const backdrop=document.getElementById('settings-backdrop'), panel=document.getElementById('settings'), openBtns=[document.getElementById('open-settings'), document.getElementById('open-settings-2')], closeBtn=document.getElementById('close-settings');
+      const color1=document.getElementById('color1'), color2=document.getElementById('color2'), intensity=document.getElementById('intensity'), lerp=document.getElementById('lerp'), lerpVal=document.getElementById('lerpVal'), intensityVal=document.getElementById('intensityVal'), particles=document.getElementById('particles'), reset=document.getElementById('reset'), saveBtn=document.getElementById('save');
+      function open(){ backdrop.classList.remove('hidden'); panel.classList.remove('hidden'); } function close(){ backdrop.classList.add('hidden'); panel.classList.add('hidden'); }
+      openBtns.forEach(b=> b && b.addEventListener('click', open)); closeBtn.addEventListener('click', close); backdrop.addEventListener('click', close);
+      const saved=load(); if(saved.c1){ state.c1=saved.c1; color1.value=state.c1; } if(saved.c2){ state.c2=saved.c2; color2.value=state.c2; } if(saved.intensity){ state.intensity=saved.intensity; intensity.value=saved.intensity; intensityVal.textContent=Number(saved.intensity).toFixed(2);} if(saved.lerp){ state.lerp=saved.lerp; lerp.value=saved.lerp; lerpVal.textContent=Number(saved.lerp).toFixed(2);} if(saved.particles){ state.particles=saved.particles; particles.value=saved.particles; }
+      color1.addEventListener('input', e=>{ state.c1=e.target.value; document.documentElement.style.setProperty('--primary', state.c1); });
+      color2.addEventListener('input', e=>{ state.c2=e.target.value; document.documentElement.style.setProperty('--accent', state.c2); });
+      intensity.addEventListener('input', e=>{ state.intensity=parseFloat(e.target.value); intensityVal.textContent=Number(state.intensity).toFixed(2); });
+      lerp.addEventListener('input', e=>{ state.lerp=parseFloat(e.target.value); lerpVal.textContent=Number(state.lerp).toFixed(2); });
+      particles.addEventListener('input', e=>{ state.particles=parseInt(e.target.value,10); initEmbers(); });
+      reset.addEventListener('click', ()=>{ state.c1='#ff57c1'; state.c2='#00e1ff'; color1.value=state.c1; color2.value=state.c2; document.documentElement.style.setProperty('--primary', state.c1); document.documentElement.style.setProperty('--accent', state.c2); state.intensity=1.25; intensity.value=1.25; intensityVal.textContent='1.25'; state.lerp=.22; lerp.value=.22; lerpVal.textContent='.22'; state.particles=300; particles.value=300; initEmbers(); });
+      saveBtn.addEventListener('click', ()=>{ save({ c1:state.c1, c2:state.c2, intensity:state.intensity, lerp:state.lerp, particles:state.particles }); close(); });
+
+      function resize(){ state.w=root.clientWidth; state.h=root.clientHeight; [ring,embers].forEach(c=>{ c.width=state.w*state.dpr; c.height=state.h*state.dpr; c.style.width=state.w+'px'; c.style.height=state.h+'px'; }); ctxR.setTransform(state.dpr,0,0,state.dpr,0,0); ctxE.setTransform(state.dpr,0,0,state.dpr,0,0); }
+      window.addEventListener('resize', resize);
+
+      // Neon ring
+      function drawRing(t){
+        ctxR.clearRect(0,0,state.w,state.h);
+        const cx=state.w/2 + state.tx*40, cy=state.h*0.55 + state.ty*26;
+        const r = Math.min(state.w, state.h)*0.42;
+        const g = ctxR.createConicGradient(t*0.2, cx, cy);
+        g.addColorStop(0, state.c1); g.addColorStop(0.5, state.c2); g.addColorStop(1, state.c1);
+        ctxR.lineWidth = 28;
+        ctxR.strokeStyle = g;
+        ctxR.beginPath(); ctxR.arc(cx, cy, r, 0, Math.PI*2); ctxR.stroke();
+        ctxR.lineWidth = 80; ctxR.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctxR.beginPath(); ctxR.arc(cx, cy, r*0.72, 0, Math.PI*2); ctxR.stroke();
+      }
+
+      // Embers
+      let emberArr=[]; function initEmbers(){ resize(); emberArr=Array.from({length: state.particles},()=>({ x:Math.random()*state.w, y:Math.random()*state.h, vx:(Math.random()-.5)*.35, vy:(Math.random()-.5)*.35, r:Math.random()*1.6+.3, c: Math.random()<.5 ? state.c1 : state.c2 })); }
+      window.addEventListener('pointermove',(e)=>{ state.mx=(e.clientX/window.innerWidth-0.5)*2; state.my=(e.clientY/window.innerHeight-0.5)*2; }, {passive:true});
+
+      function animate(){
+        state.tx += (state.mx - state.tx) * state.lerp; state.ty += (state.my - state.ty) * state.lerp;
+        const baseX= state.tx*90*state.intensity; const baseY= state.ty*40*state.intensity;
+        layers.forEach(l=>{ const d=parseFloat(l.dataset.depth||0.1); l.style.transform=`translate3d(${baseX*d}px, ${baseY*d}px, ${d*380*state.intensity}px)`; });
+
+        drawRing(performance.now()*0.001);
+
+        ctxE.clearRect(0,0,state.w,state.h);
+        for(const s of emberArr){ s.x+=s.vx; s.y+=s.vy; if(s.x<-5)s.x=state.w+5; if(s.x>state.w+5)s.x=-5; if(s.y<-5)s.y=state.h+5; if(s.y>state.h+5)s.y=-5;
+          const px=s.x+state.tx*22; const py=s.y+state.ty*14; ctxE.beginPath(); ctxE.fillStyle=s.c; ctxE.arc(px,py,s.r,0,Math.PI*2); ctxE.fill(); }
+        requestAnimationFrame(animate);
+      }
+
+      document.getElementById('year').textContent=new Date().getFullYear();
+      resize(); initEmbers(); animate();
+    })();
+  </script>
+</body>
+</html>
